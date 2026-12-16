@@ -28,7 +28,7 @@ function ruleBased(text) {
     .filter((x) => x.score > 0)
     .sort((a, b) => b.score - a.score);
   const picked = scores.slice(0, MAX).map((x) => x.name);
-  for (const k of KEYWORDS) { if (picked.length >= MIN) break; if (!picked.includes(k.name)) picked.push(k.name); }
+  for (const k of ['여운', '물음', '아름다움'].map((n) => byName.get(n)).filter(Boolean)) { if (picked.length >= MIN) break; if (!picked.includes(k.name)) picked.push(k.name); }
   return { keywords: picked, shareable: true, source: 'rule' };
 }
 

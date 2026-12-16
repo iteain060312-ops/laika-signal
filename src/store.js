@@ -22,6 +22,8 @@ function load() {
   } catch {
     db = { messages: [], users: {} };
   }
+  // 예전 감정 이름 '질문'은 '물음'으로
+  for (const m of db.messages) m.keywords = (m.keywords || []).map((k) => (k === '질문' ? '물음' : k));
   // 예시 감상을 고치거나 늘렸으면, 이미 쌓인 데이터는 두고 예시만 새로 맞춤
   const seeds = JSON.parse(fs.readFileSync(SEED_FILE, 'utf8'));
   const keep = new Set(seeds.map((x) => x.movie + '|' + x.text));

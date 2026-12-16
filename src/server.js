@@ -1,7 +1,10 @@
 const express = require('express');
 const path = require('path');
 const { handle, pushFor, setCallbackSender, adminSend, adminUsers } = require('./bot');
-const { render } = require('./glyph');
+// 새 궤도 신호. 혹시 그리는 도구가 설치되지 않으면 예전 픽셀 그림으로 대신함
+let render;
+try { render = require('./signal').render; render([0, 1, 2], 'v'); }
+catch (e) { console.error('[signal] 픽셀 그림으로 대신함:', e.message); render = require('./glyph').render; }
 const store = require('./store');
 
 const app = express();
@@ -36,6 +39,7 @@ app.post('/skill', async (req, res) => {
 function sendGlyph(req, res, orient) {
   const ids = req.params.code.split('-').map(Number).filter((n) => Number.isInteger(n) && n >= 0 && n < 64).slice(0, 4);
   if (!ids.length) return res.status(400).end();
+  if (!ids.every((n) => require('./keywords').byId.has(n))) return res.status(404).end();
   res.set('Content-Type', 'image/png');
   res.set('Cache-Control', 'public, max-age=86400');
   res.send(render(ids, orient));

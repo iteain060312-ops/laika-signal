@@ -23,7 +23,12 @@ const reply = (outputs, quick = []) => ({
 
 function glyphUrl(base, keywords, orient = 'v') {
   const ids = keywords.map((n) => byName.get(n)?.id).filter((x) => x !== undefined);
-  return `${base}/glyph/${orient}/${ids.join('-')}.png`;
+  return `${base}/glyph/${orient}/${ids.join('-')}.png?v=2`;
+}
+// 적립 안내: 신호 10개마다 무료 관람 1회
+function stamp(userId, base) {
+  const n = store.allMessages().filter((m) => m.userId === userId).length, left = 10 - (n % 10);
+  return '\n\n' + (n && n % 10 === 0 ? fill(T.stampFull, { n }) : fill(T.stamp, { n, left })) + '\n\n' + fill(T.map, { url: base + '/map/' });
 }
 const eul = (w) => {
   const c = w.charCodeAt(w.length - 1);
@@ -294,7 +299,7 @@ function send(user, userId, base, callbackUrl) {
   if (maxDelay === 0) {
     const arrived = takeDue(user);
     const head = T.sent + (arrived.length ? '\n' + fill(T.sentArrived, { count: arrived.length }) : '\n' + T.sentWaiting);
-    return reply([text(head), ...arrived.map((a) => signalCard(base, a.kind, a.msg))], qr(NEXT()));
+    return reply([text(head + stamp(userId, base)), ...arrived.map((a) => signalCard(base, a.kind, a.msg))], qr(NEXT()));
   }
 
   // 시간차 도착: 카카오 콜백으로 나중에 보내기

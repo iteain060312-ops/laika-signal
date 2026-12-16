@@ -91,7 +91,7 @@ function renderOutputs(outputs) {
   const s = row(false);
   for (const o of outputs) {
     if (o.simpleText) {
-      const b = document.createElement('div'); b.className = 'bubble'; b.textContent = o.simpleText.text; s.appendChild(b);
+      const b = document.createElement('div'); b.className = 'bubble'; o.simpleText.text.split(/(https?:\/\/\S+)/).forEach((x) => { if (/^https?:/.test(x)) { const a = document.createElement('a'); a.href = x; a.textContent = x; a.target = '_blank'; a.rel = 'noopener'; b.appendChild(a); } else b.appendChild(document.createTextNode(x)); }); s.appendChild(b);
     } else if (o.simpleImage) {
       const d = document.createElement('div'); d.className = 'img';
       const img = new Image(); img.src = o.simpleImage.imageUrl; img.alt = o.simpleImage.altText || ''; img.onload = scroll;
